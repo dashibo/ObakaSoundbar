@@ -3,9 +3,7 @@ using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ObakaSoundbar.Core.Audio;
-using ObakaSoundbar.Core.Headset;
 using ObakaSoundbar.Core.Mixer;
-using ObakaSoundbar.Ui;
 
 namespace ObakaSoundbar.App.Flyout;
 
@@ -35,12 +33,7 @@ public sealed partial class MixerViewModel : ObservableObject
     [ObservableProperty] private bool isEmpty;
     [ObservableProperty] private int playingCount;
 
-    // Headset and microphone (footer)
-    [ObservableProperty] private bool hasHeadset;
-    [ObservableProperty] private string headsetName = "";
-    [ObservableProperty] private string headsetLine = "";
-    [ObservableProperty] private string headsetGlyph = HeadsetText.HeadphoneGlyph;
-    [ObservableProperty] private bool headsetLow;
+    // Microphone (footer)
     [ObservableProperty] private bool hasMic;
     [ObservableProperty] private bool micMuted;
     [ObservableProperty] private string micName = "";
@@ -61,16 +54,6 @@ public sealed partial class MixerViewModel : ObservableObject
             latest = s;
             if (Interlocked.Exchange(ref pending, 1) == 0) ui.BeginInvoke(Apply, DispatcherPriority.Background);
         };
-        mixer.Headset.Updated += h => ui.BeginInvoke(() => ApplyHeadset(h));
-    }
-
-    void ApplyHeadset(HeadsetState? h)
-    {
-        HasHeadset = h != null;
-        HeadsetName = h?.Name ?? "";
-        HeadsetLine = HeadsetText.Line(h);
-        HeadsetGlyph = HeadsetText.Glyph(h);
-        HeadsetLow = HeadsetText.IsLow(h);
     }
 
     public void SelectDevice(string id) => mixer.Audio.SetDefaultDevice(id);

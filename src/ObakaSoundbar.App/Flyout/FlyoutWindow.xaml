@@ -24,22 +24,6 @@
             <Setter Property="CornerRadius" Value="8"/>
         </Style>
 
-        <Style x:Key="LowBattery" TargetType="TextBlock">
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding HeadsetLow}" Value="True">
-                    <Setter Property="Foreground" Value="{DynamicResource Critical}"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="LowBatterySecondary" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding HeadsetLow}" Value="True">
-                    <Setter Property="Foreground" Value="{DynamicResource Critical}"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-
         <Style x:Key="ArtButton" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -238,26 +222,18 @@
                 </StackPanel>
             </Border>
 
-            <!-- Headset and microphone -->
-            <Grid Grid.Row="5" Margin="2,8,0,0">
+            <!-- Microphone -->
+            <Grid Grid.Row="5" Margin="2,8,0,0" Visibility="{Binding HasMic, Converter={StaticResource Vis}}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding HeadsetGlyph}" FontFamily="{StaticResource IconFont}" FontSize="18"
-                           VerticalAlignment="Center" Margin="0,0,10,0"
-                           Visibility="{Binding HasHeadset, Converter={StaticResource Vis}}" Style="{StaticResource LowBattery}"/>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" Visibility="{Binding HasHeadset, Converter={StaticResource Vis}}">
-                    <TextBlock Text="{Binding HeadsetName}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding HeadsetLine}" FontSize="12" Style="{StaticResource LowBatterySecondary}"/>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Mikrofon" FontWeight="SemiBold" FontSize="13"/>
+                    <TextBlock Text="{Binding MicName}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
-                <TextBlock Grid.Column="1" Text="{Binding MicName}" FontSize="12" Foreground="{DynamicResource TextSecondary}"
-                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                           Visibility="{Binding HasHeadset, Converter={StaticResource VisNot}}"/>
-                <Button Grid.Column="2" Style="{StaticResource Pill}" Tag="{Binding MicMuted}"
-                        Command="{Binding ToggleMicCommand}" Visibility="{Binding HasMic, Converter={StaticResource Vis}}"
-                        ToolTip="{Binding MicName}">
+                <Button Grid.Column="1" Style="{StaticResource Pill}" Tag="{Binding MicMuted}"
+                        Command="{Binding ToggleMicCommand}" ToolTip="{Binding MicName}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0">
                             <TextBlock.Style>

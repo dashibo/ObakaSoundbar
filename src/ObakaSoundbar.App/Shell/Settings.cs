@@ -23,10 +23,6 @@ internal sealed class Settings
     public bool WidgetEnabled { get; set; } = true;
     public WidgetSize WidgetSize { get; set; } = WidgetSize.Standard;
     public HostMode WidgetMode { get; set; } = HostMode.Embedded;
-    public bool WidgetShowsBattery { get; set; } = true;
-
-    // Headset
-    public bool BatteryNotifications { get; set; } = true;
 
     // Hotkeys ("Alt+Win+V"; empty = off). Not Ctrl+Alt: that is AltGr on German keyboards (AltGr+M = µ).
     public string HotkeyMixer { get; set; } = "Alt+Win+V";

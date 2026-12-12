@@ -15,7 +15,6 @@ public sealed class MixerService : IDisposable
 
     public AudioSessionService Audio { get; } = new();
     public MediaService Media { get; } = new();
-    public Headset.HeadsetService Headset { get; } = new();
 
     public event Action<MixerSnapshot>? Updated;
     public event Action<string>? Error;
@@ -30,7 +29,6 @@ public sealed class MixerService : IDisposable
 
     public async Task StartAsync()
     {
-        Headset.Start();
         try { await Media.StartAsync(); }
         catch (Exception ex) { Error?.Invoke($"Mediensteuerung nicht verfügbar: {ex.Message}"); }
     }
@@ -46,6 +44,5 @@ public sealed class MixerService : IDisposable
     {
         Audio.Dispose();
         Media.Dispose();
-        Headset.Dispose();
     }
 }

@@ -3,9 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ObakaSoundbar.App.Flyout;
 using ObakaSoundbar.App.Shell;
-using ObakaSoundbar.Core.Headset;
 using ObakaSoundbar.Core.Media;
-using ObakaSoundbar.Ui;
 using ObakaSoundbar.Core.Mixer;
 
 namespace ObakaSoundbar.App.Widget;
@@ -28,28 +26,14 @@ public sealed partial class WidgetViewModel : ObservableObject
     string? focusKey;
     float focusVolume, masterVolume;
 
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ShowNowPlaying), nameof(ShowControls), nameof(ShowVolume), nameof(ShowBatterySeparator), nameof(VolumeLine))]
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ShowNowPlaying), nameof(ShowControls), nameof(VolumeLine))]
     private WidgetSize size = WidgetSize.Standard;
-
-    // Headset battery (left segment, like the SteelSeries GG widget)
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ShowBattery), nameof(ShowVolume), nameof(ShowBatterySeparator))]
-    private bool batteryEnabled = true;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ShowBattery), nameof(ShowVolume), nameof(ShowBatterySeparator))]
-    private bool hasHeadset;
-    [ObservableProperty] private string batteryText = "";
-    [ObservableProperty] private string batteryGlyph = HeadsetText.HeadphoneGlyph;
-    [ObservableProperty] private string connectionText = "";
-    [ObservableProperty] private bool batteryLow;
 
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(VolumeLine))]
     private bool micMuted;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(VolumeLine))]
     private bool hasMic;
 
-    public bool ShowBattery => BatteryEnabled && HasHeadset;
-    /// <summary>"Kompakt" shows the battery when there is a headset, otherwise the volume.</summary>
-    public bool ShowVolume => Size != WidgetSize.Compact || !ShowBattery;
-    public bool ShowBatterySeparator => ShowBattery && Size != WidgetSize.Compact;
     /// <summary>Second line of the volume segment: microphone state in "Erweitert", else the device.</summary>
     public string VolumeLine => Size == WidgetSize.Extended && HasMic ? (MicMuted ? "Mikro aus" : "Mikro an") : DeviceName;
 
@@ -81,19 +65,6 @@ public sealed partial class WidgetViewModel : ObservableObject
             latest = s;
             if (Interlocked.Exchange(ref pending, 1) == 0) ui.BeginInvoke(Apply, DispatcherPriority.Background);
         };
-        mixer.Headset.Updated += h => ui.BeginInvoke(() => ApplyHeadset(h));
-    }
-
-    HeadsetState? headset;
-
-    void ApplyHeadset(HeadsetState? h)
-    {
-        headset = h;
-        HasHeadset = h != null;
-        BatteryText = HeadsetText.Percent(h);
-        BatteryGlyph = HeadsetText.Glyph(h);
-        ConnectionText = h == null ? "" : h.Charging ? "lädt" : h.Connection;
-        BatteryLow = HeadsetText.IsLow(h);
     }
 
     public void ToggleMic() => mixer.Audio.SetMicMute(!MicMuted);
@@ -152,8 +123,7 @@ public sealed partial class WidgetViewModel : ObservableObject
 
         UpdateBars(focus != null && focus.Audio.IsAudible && !focus.Audio.Muted && !(s.Master?.Muted ?? false) ? focus.Audio.Peak : 0);
 
-        Tooltip = (headset != null ? $"{headset.Name}: {HeadsetText.Line(headset)}\n" : "") +
-                  $"{(focus == null ? "Nichts läuft" : $"{Title} – {Artist}")}\n" +
+        Tooltip = $"{(focus == null ? "Nichts läuft" : $"{Title} – {Artist}")}\n" +
                   $"Lautstärke {VolumeText} · {DeviceName}" +
                   (s.Mic != null ? $"\nMikrofon {(s.Mic.Muted ? "stumm" : "an")}" : "") + "\n\n" +
                   "Klick: Mixer · Mausrad: Lautstärke\n" +

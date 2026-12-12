@@ -61,17 +61,6 @@
                     </StackPanel>
                 </DockPanel>
             </Border>
-            <Border Style="{StaticResource Row}">
-                <DockPanel>
-                    <TextBlock Text="&#xEBA2;" Style="{StaticResource Glyph}"/>
-                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding BatteryNotifications}" VerticalAlignment="Center"/>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Akku-Warnungen"/>
-                        <TextBlock Text="Benachrichtigung bei 15 % und 5 % Headset-Akku und wenn das Headset voll geladen ist." Style="{StaticResource Desc}"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
-
             <!-- Widget -->
             <TextBlock Text="Taskleisten-Widget" Style="{StaticResource Section}"/>
             <Border Style="{StaticResource Row}">
@@ -99,17 +88,7 @@
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="Größe"/>
-                        <TextBlock Text="Kompakt: Akku · Standard: Akku, Titel, Lautstärke · Erweitert: dazu Wiedergabe-Knöpfe und Mikrofon." Style="{StaticResource Desc}"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
-            <Border Style="{StaticResource Row}" IsEnabled="{Binding WidgetEnabled}">
-                <DockPanel>
-                    <TextBlock Text="&#xE7F6;" Style="{StaticResource Glyph}"/>
-                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding WidgetShowsBattery}" VerticalAlignment="Center"/>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Headset-Akku im Widget"/>
-                        <TextBlock Text="Ausschalten, wenn schon ein anderes Widget (z. B. SteelSeries GG) den Akku zeigt." Style="{StaticResource Desc}"/>
+                        <TextBlock Text="Kompakt: Lautstärke · Standard: Titel und Lautstärke · Erweitert: dazu Wiedergabe-Knöpfe und Mikrofon." Style="{StaticResource Desc}"/>
                     </StackPanel>
                 </DockPanel>
             </Border>

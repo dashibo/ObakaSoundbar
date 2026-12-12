@@ -43,10 +43,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     bool loading;
 
     [ObservableProperty] private bool autostart;
-    [ObservableProperty] private bool batteryNotifications;
     [ObservableProperty] private bool widgetEnabled;
     [ObservableProperty] private WidgetSize widgetSize;
-    [ObservableProperty] private bool widgetShowsBattery;
     [ObservableProperty] private bool overlayMode;
     [ObservableProperty] private bool rememberVolumes;
     [ObservableProperty] private bool accentFromCover;
@@ -70,10 +68,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         s = host.Settings;
         loading = true;
         Autostart = Shell.Autostart.IsEnabled;
-        BatteryNotifications = s.BatteryNotifications;
         WidgetEnabled = s.WidgetEnabled;
         WidgetSize = s.WidgetSize;
-        WidgetShowsBattery = s.WidgetShowsBattery;
         OverlayMode = s.WidgetMode == HostMode.Overlay;
         RememberVolumes = s.RememberVolumes;
         AccentFromCover = s.AccentFromCover;
@@ -89,10 +85,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (!host.SetAutostart(value)) { loading = true; Autostart = !value; loading = false; }
     }
 
-    partial void OnBatteryNotificationsChanged(bool value) => Store(() => s.BatteryNotifications = value);
     partial void OnWidgetEnabledChanged(bool value) => Store(() => s.WidgetEnabled = value, host.ApplyWidget);
     partial void OnWidgetSizeChanged(WidgetSize value) => Store(() => s.WidgetSize = value, host.ApplyWidget);
-    partial void OnWidgetShowsBatteryChanged(bool value) => Store(() => s.WidgetShowsBattery = value, host.ApplyWidget);
     partial void OnOverlayModeChanged(bool value) => Store(() => s.WidgetMode = value ? HostMode.Overlay : HostMode.Embedded, host.ApplyWidget);
     partial void OnRememberVolumesChanged(bool value) => Store(() => s.RememberVolumes = value);
     partial void OnAccentFromCoverChanged(bool value) => Store(() => s.AccentFromCover = value, host.ApplyAccent);

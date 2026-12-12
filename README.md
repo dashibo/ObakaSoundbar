@@ -39,7 +39,7 @@ dotnet test
   einem Explorer-Neustart neu an.
 - Größen: **Kompakt** = Gesamtlautstärke und Ausgabegerät; **Standard** = zusätzlich Mini-Equalizer
   und Titel der App im Fokus (spielende Medien, sonst lauteste App); **Erweitert** = zusätzlich
-  Zurück/Play/Weiter. Akku und Mikrofon folgen in Phase 4.
+  Zurück/Play/Weiter und den Mikrofon-Status.
 - Klick: Mixer öffnet sich bündig über dem Widget · Mausrad: Gesamtlautstärke ±2 % ·
   Strg + Mausrad: nur die App im Fokus · Mittelklick: stumm · Rechtsklick: Menü.
 - Größe und Sichtbarkeit wählt man im Menü; gespeichert in `%APPDATA%\ObakaSoundbar\settings.json`.
@@ -63,20 +63,12 @@ dotnet test
 Hinweis: Auf dem Entwicklungsrechner ist keine NuGet-Quelle eingerichtet; es werden nur Pakete aus
 dem lokalen Cache verwendet (.NET 10, Windows SDK 19041, CommunityToolkit.Mvvm 8.4, xUnit 2.9).
 
-## Headset und Geräte (Phase 4, v0.6)
+## Geräte und Mikrofon (Phase 4)
 
-- **Akku:** `Core/Headset/HeadsetService` fragt alle 30 s ab. Zuerst SteelSeries-Dongles per HID
-  (herstellerspezifische Schnittstelle, Usage-Page 0xFFC0, Statusbefehl `0xB0`), sonst den Akkustand,
-  den Windows für Bluetooth-Geräte kennt.
-  - Arctis Nova 5 (PID 0x2232): Antwort `00 B0 03 03 62 03 …` → Byte 4 = Akku in % (bestätigt: 98 %).
-  - Byte 3 wird wie bei der Nova 7 als Status gelesen (`00` aus, `01` lädt, sonst an). **Laden und
-    Ausschalten sind für die Nova 5 noch nicht bestätigt**: Jede Änderung der Rohdaten steht in
-    `soundbar.log` („Headset-Rohdaten …“).
-  - Bluetooth-Akku ist eingebaut, aber ohne Bluetooth-Headset noch nicht getestet.
-- **Warnungen:** Windows-Benachrichtigung bei 15 % und 5 % (je einmal pro Entladung) und bei
-  „voll geladen“. Abschaltbar im Menü.
-- **Widget:** Akku-Segment links (in „Kompakt“ allein, wie SteelSeries GG), in „Erweitert“ zeigt die
-  Lautstärke-Zeile den Mikrofon-Status. „Akku im Widget anzeigen“ im Menü.
+Die Anzeige des Headset-Akkus (SteelSeries per HID, Bluetooth) samt Akku-Warnungen war in v0.9.0
+enthalten und wurde danach wieder entfernt.
+
+- **Widget:** In „Erweitert“ zeigt die zweite Zeile der Lautstärke den Mikrofon-Status.
 - **Ausgabegerät wechseln:** Knopf im Mixer-Kopf und Liste im Menü; setzt das Standardgerät für alle
   Rollen über die (undokumentierte, seit Windows 7 stabile) `IPolicyConfig`-Schnittstelle.
 - **Mikrofon:** Stumm-Knopf unten im Mixer und im Menü (Standard-Aufnahmegerät).
@@ -109,5 +101,5 @@ dem lokalen Cache verwendet (.NET 10, Windows SDK 19041, CommunityToolkit.Mvvm 8
   anonym `api.github.com/repos/<repo>/releases/latest`. Installiert nur nach Bestätigung, nur die
   fertige EXE und nur, wenn die SHA-256-Prüfsumme stimmt; die alte EXE wird zu `.old` und beim
   nächsten Start gelöscht.
-- **Gemessen** (v0.9, Leerlauf, Widget an): CPU 0,1 %, Speicher ~82 MB privat. Ziel aus dem Plan
+- **Gemessen** (v0.9.0, Leerlauf, Widget an): CPU 0,1 %, Speicher ~82 MB privat. Ziel aus dem Plan
   waren 60 MB; WPF selbst braucht den Großteil davon.

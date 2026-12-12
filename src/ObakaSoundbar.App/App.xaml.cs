@@ -7,7 +7,6 @@ using ObakaSoundbar.App.Flyout;
 using ObakaSoundbar.App.Options;
 using ObakaSoundbar.App.Shell;
 using ObakaSoundbar.App.Widget;
-using ObakaSoundbar.Core.Headset;
 using ObakaSoundbar.Core.Mixer;
 using ObakaSoundbar.Core.Updates;
 using ObakaSoundbar.Ui;
@@ -37,7 +36,6 @@ public partial class App : Application, ISettingsHost
     OsdWindow? osd;
     SettingsWindow? settingsWindow;
     VolumeMemory volumes = new();
-    readonly BatteryAlerts alerts = new();
     MixerSnapshot? latest;
     string? coverKey;
 
@@ -90,7 +88,7 @@ public partial class App : Application, ISettingsHost
             menu.IsOpen = true;
         };
 
-        widgetVm = new WidgetViewModel(mixer, Dispatcher) { Size = settings.WidgetSize, BatteryEnabled = settings.WidgetShowsBattery };
+        widgetVm = new WidgetViewModel(mixer, Dispatcher) { Size = settings.WidgetSize };
         widgetVm.PropertyChanged += (_, p) => { if (p.PropertyName == nameof(WidgetViewModel.AnyAudible)) UpdateSampleRate(); };
         host = new TaskbarHost(settings.WidgetMode, CreateWidget);
         if (settings.WidgetEnabled) host.Start();
@@ -99,14 +97,6 @@ public partial class App : Application, ISettingsHost
         tray.Clicked += () => flyout.Toggle();
         tray.MenuRequested += () => TrayIcon.ShowMenuAtCursor(BuildMenu());
         mixerVm.SummaryChanged += () => tray.Tooltip = $"Obaka Soundbar · {mixerVm.PlayingText}";
-
-        // Headset: log raw status bytes (to confirm the protocol) and warn on low battery.
-        mixer.Headset.Log += AppLog.Write;
-        mixer.Headset.Updated += h => Dispatcher.BeginInvoke(() =>
-        {
-            AppLog.Write($"Headset: {HeadsetService.Describe(h)}");
-            if (settings.BatteryNotifications && alerts.Check(h) is { } alert) tray.Notify(alert.Title, alert.Message, alert.IsWarning);
-        });
 
         osd = new OsdWindow();
         hotkeys = new HotkeyManager();
@@ -323,7 +313,6 @@ public partial class App : Application, ISettingsHost
     {
         if (host == null || widgetVm == null) return;
         widgetVm.Size = settings.WidgetSize;
-        widgetVm.BatteryEnabled = settings.WidgetShowsBattery;
         host.SetMode(settings.WidgetMode);
         if (settings.WidgetEnabled) host.Start(); else host.Stop();
         host.Reposition(force: true);
