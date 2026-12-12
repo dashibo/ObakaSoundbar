@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using ObakaSoundbar.Core.Layout;
 using static ObakaSoundbar.App.Shell.TaskbarNative;
 
 namespace ObakaSoundbar.App.Shell;
@@ -34,7 +35,7 @@ internal sealed class TaskbarHost(HostMode mode, Func<Window> factory)
         "ReBarWindow32", "MSTaskSwWClass", "MSTaskListWClass",
     ];
 
-    readonly DispatcherTimer watchdog = new() { Interval = TimeSpan.FromMilliseconds(750) };
+    readonly DispatcherTimer watchdog = new() { Interval = TimeSpan.FromMilliseconds(400) };   // neighbours can resize at any time
     HwndSource? listener;
     uint taskbarCreatedMsg;
     Window? win;
@@ -109,7 +110,11 @@ internal sealed class TaskbarHost(HostMode mode, Func<Window> factory)
         if (current == IntPtr.Zero) return;   // Explorer is restarting
         if (win == null || !IsWindow(hwnd)) { Dock("Widget-Fenster fehlte"); return; }
         if (current != taskbar) { Dock("Neue Taskleiste"); return; }
-        if (Mode == HostMode.Embedded && GetParent(hwnd) != taskbar) { Dock("Parent verloren"); return; }
+        if (Mode == HostMode.Embedded && GetParent(hwnd) is var parent && parent != taskbar)
+        {
+            Dock($"Parent verloren, war 0x{parent:X} {(parent == IntPtr.Zero ? "" : ClassOf(parent))}, Stil 0x{(long)GetWindowLongPtr(hwnd, GWL_STYLE):X}");
+            return;
+        }
         if (Mode == HostMode.Overlay)
             SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         Reposition();
@@ -171,14 +176,18 @@ internal sealed class TaskbarHost(HostMode mode, Func<Window> factory)
         uint dpi = GetDpiForWindow(taskbar);
         Scale = (dpi == 0 ? 96 : dpi) / 96.0;
 
-        int right = FindAnchorRight(tb);
         var content = dockable.MeasureContent();
         int w = (int)Math.Ceiling(content.Width * Scale);
         int h = tb.Height;
-        int x = right - w - (int)Math.Round(2 * Scale);
+        int trayLeft = TrayLeft(tb);
+        var obstacles = Obstacles(tb);
+        var span = TaskbarPlacement.Place(trayLeft, w, (int)Math.Round(2 * Scale), obstacles.Select(o => o.Span));
+        int x = span.Left;
         var target = new RECT { Left = x, Top = tb.Top, Right = x + w, Bottom = tb.Top + h };
         if (!force && target.Equals(lastTarget)) return;
         lastTarget = target;
+        AppLog.Write($"Widget-Position {x}–{x + w} · Infobereich ab {trayLeft} · DPI {dpi} · Nachbarn: " +
+            (obstacles.Count == 0 ? "keine" : string.Join(", ", obstacles.Select(o => $"{o.Class} {o.Span.Left}–{o.Span.Right}"))));
 
         win.Width = w / Scale;
         win.Height = h / Scale;
@@ -194,31 +203,24 @@ internal sealed class TaskbarHost(HostMode mode, Func<Window> factory)
         }
     }
 
-    /// <summary>Left edge of the notification area, moved left past foreign widgets docked right next to it.</summary>
-    int FindAnchorRight(RECT tb)
+    /// <summary>Left edge of the notification area (or the taskbar's right edge).</summary>
+    int TrayLeft(RECT tb)
     {
-        int right = tb.Right;
         var tray = FindWindowEx(taskbar, IntPtr.Zero, "TrayNotifyWnd", null);
-        if (tray != IntPtr.Zero && GetWindowRect(tray, out var tr) && tr.Width > 0) right = tr.Left;
+        return tray != IntPtr.Zero && GetWindowRect(tray, out var tr) && tr.Width > 0 ? tr.Left : tb.Right;
+    }
 
-        var others = new List<RECT>();
+    /// <summary>Other apps' windows docked in the taskbar (e.g. SteelSeries GG), with class name for the log.</summary>
+    List<(Span Span, string Class)> Obstacles(RECT tb)
+    {
+        var list = new List<(Span, string)>();
         foreach (var c in DirectChildren(taskbar))
         {
-            if (c == hwnd || !IsWindowVisible(c) || SystemClasses.Contains(ClassOf(c))) continue;
-            if (GetWindowRect(c, out var r) && r.Width > 0 && r.Width < tb.Width / 3) others.Add(r);
+            if (c == hwnd || !IsWindowVisible(c)) continue;
+            var cls = ClassOf(c);
+            if (SystemClasses.Contains(cls)) continue;
+            if (GetWindowRect(c, out var r) && r.Width > 0 && r.Width < tb.Width / 3) list.Add((new Span(r.Left, r.Right), cls));
         }
-        for (bool moved = true; moved;)
-        {
-            moved = false;
-            foreach (var r in others)
-            {
-                if (r.Left < right && r.Right <= right + 2 && r.Right >= right - 16)
-                {
-                    right = r.Left;
-                    moved = true;
-                }
-            }
-        }
-        return right;
+        return list;
     }
 }
