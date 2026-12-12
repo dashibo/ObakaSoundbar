@@ -1,0 +1,54 @@
+name: Release
+
+# Push a tag vX.Y.Z → tests, single-file EXE, SHA-256 checksum, GitHub release.
+# The app's update check looks for exactly these two assets: ObakaSoundbar.exe and ObakaSoundbar.exe.sha256.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Version from tag
+        id: version
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v') -replace '[-+].*$', ''
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Tests
+        run: dotnet test tests/ObakaSoundbar.Core.Tests -c Release
+
+      # Framework-dependent single file (~25 MB, needs the .NET 10 Desktop Runtime). Measured:
+      # self-contained + compression = 78 MB but twice the memory (169 MB), uncompressed = 190 MB.
+      - name: Build
+        run: >
+          dotnet publish src/ObakaSoundbar.App -c Release -r win-x64 --self-contained false
+          -p:PublishSingleFile=true
+          -p:Version=${{ steps.version.outputs.version }}
+          -p:UpdateRepo=${{ github.repository }}
+          -o dist
+
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/ObakaSoundbar.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  ObakaSoundbar.exe" | Out-File -Encoding ascii -NoNewline dist/ObakaSoundbar.exe.sha256
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: >
+          gh release create "${{ github.ref_name }}" dist/ObakaSoundbar.exe dist/ObakaSoundbar.exe.sha256
+          --title "Obaka Soundbar ${{ steps.version.outputs.version }}" --generate-notes

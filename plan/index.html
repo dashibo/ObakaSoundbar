@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obaka Soundbar Plan</title>
+<meta name="claude:search" content="Entwicklungsplan und interaktives Design-Preview für einen Windows-11-Lautstärkemixer, der nur die Apps zeigt, die gerade Ton ausgeben, und als Widget in der Taskleiste sitzt. Man kann im nachgebauten Desktop das Taskleisten-Widget anklicken, Lautstärken ziehen und Wiedergabe steuern. Darunter stehen Feature-Liste, Tech-Stack, Architektur, Roadmap und Risiken im Look von Windows 11 mit Mica und Fluent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f3f3,#1c1c1c);--bg2:light-dark(#ffffff,#232323);
+--ink:light-dark(#1a1a1a,#f3f3f3);--mute:light-dark(#5c5c5c,#a9a9a9);
+--line:light-dark(#e1e1e1,#383838);--acc:light-dark(#005fb8,#60cdff);--accink:light-dark(#fff,#002642);
+--fly:light-dark(rgba(246,246,246,.88),rgba(36,36,36,.86));--fline:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.09));
+--card:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.05));--cline:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.06));
+--tb:light-dark(rgba(240,240,240,.9),rgba(26,26,26,.9));--hover:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));
+--track:light-dark(rgba(0,0,0,.45),rgba(255,255,255,.5));--ring:light-dark(#fff,#454545);
+--w0:light-dark(#d9e7fb,#06142f);--w1:light-dark(#9cc4ff,#1a5fe0);--w2:light-dark(#ffffff,#5aa9ff);--w3:light-dark(#bcd6ff,#0a2a6b);--wink:light-dark(#0b1a33,#ffffff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI",Inter,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:12px}
+h3{font-size:19px;line-height:1.25;margin-bottom:6px}
+p{margin:0 0 12px}
+code{font-family:Consolas,ui-monospace,monospace;font-size:.92em;background:var(--hover);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.lead{font-size:17px;color:var(--mute);max-width:68ch;margin-bottom:28px}
+.scroll{overflow-x:auto}
+
+/* desktop */
+.desk{position:relative;min-height:720px;padding:clamp(28px,5vw,64px) max(4vw,16px) 64px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:32px;align-items:end;color:var(--wink);
+background:radial-gradient(45% 60% at 72% 58%,var(--w2),transparent 70%),radial-gradient(60% 75% at 60% 70%,var(--w1),transparent 72%),radial-gradient(70% 70% at 15% 100%,var(--w3),transparent 70%),var(--w0);container-type:inline-size;overflow:hidden}
+.intro{align-self:center;max-width:580px;padding-bottom:40px}
+.intro h1{font-size:clamp(40px,5vw,56px);margin-bottom:16px}
+.intro>p{font-size:17px;max-width:56ch}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:22px 0;font-size:15px}
+.facts dt{opacity:.75}.facts dd{margin:0;font-weight:500}
+.seg{display:inline-flex;padding:3px;border-radius:8px;background:var(--fly);border:1px solid var(--fline);color:var(--ink)}
+.seg button{border:0;background:none;padding:8px 14px;min-height:38px;border-radius:6px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accink);font-weight:600}
+.hint{font-size:14px;opacity:.8;margin-top:14px;max-width:52ch}
+.slot{min-height:560px;display:flex;align-items:flex-end;justify-content:flex-end;margin-bottom:14px}
+
+.fly{width:100%;max-width:392px;background:var(--fly);-webkit-backdrop-filter:blur(40px) saturate(1.6);backdrop-filter:blur(40px) saturate(1.6);border:1px solid var(--fline);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.35);padding:14px;display:grid;gap:10px;color:var(--ink);font-size:14px}
+.fly[hidden]{display:none}
+.fh{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--acc);color:var(--accink);display:grid;place-items:center}
+.fh .t{flex:1}.fh .t b{display:block;font-size:16px;font-weight:600;line-height:1.2}.fh .t small{font-size:13px;color:var(--mute)}
+.ib{width:36px;height:36px;border-radius:6px;border:0;background:none;display:grid;place-items:center;cursor:pointer;flex:none}
+.ib:hover{background:var(--hover)}
+.ib.on{color:var(--acc)}
+.fbar{display:flex;align-items:center;gap:8px}
+.fbar .seg{background:var(--hover);border:0}
+.fbar .seg button{min-height:32px;padding:5px 12px;font-size:13px}
+.fbar .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.cnt{margin-left:auto;font-size:13px;color:var(--mute)}
+.master,.row{padding:10px;border-radius:10px;background:var(--card);border:1px solid var(--cline)}
+.master{display:grid;grid-template-columns:36px minmax(0,1fr) 3ch;gap:8px;align-items:center}
+.master .lab{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding-inline:4px}
+.val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;transition:opacity .4s}
+.row.fade{opacity:.5}
+.art{width:44px;height:44px;border-radius:8px;border:0;padding:0;cursor:pointer;position:relative;color:#fff;font-weight:700;font-size:18px;display:grid;place-items:center;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.art .bd{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:6px;font-size:11px;display:grid;place-items:center;border:2px solid var(--bg2)}
+.art .mx{position:absolute;inset:0;border-radius:8px;background:rgba(0,0,0,.55);display:grid;place-items:center}
+.top{display:flex;align-items:flex-start;gap:4px}
+.nm{flex:1;min-width:0}
+.nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc{display:flex;margin:-4px -6px 0 0}
+.mc .ib{width:34px;height:34px}
+.ctl{display:grid;grid-template-columns:30px minmax(0,1fr) 3ch;gap:6px;align-items:center;margin-top:2px}
+.ctl .ib{width:30px;height:30px}
+.meter{height:3px;border-radius:2px;background:var(--hover);margin-left:36px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--acc);border-radius:inherit}
+.empty{padding:22px;text-align:center;color:var(--mute);border-radius:10px;background:var(--card)}
+.ff{display:flex;align-items:center;gap:10px;padding:8px 6px 0;border-top:1px solid var(--fline);font-size:13px}
+.ff .d{flex:1;min-width:0}.ff .d b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ff .d span{color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;border:1px solid var(--fline);background:var(--card);cursor:pointer;font-size:13px;min-height:36px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--p),var(--track) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--acc);border:5px solid var(--ring);box-shadow:0 0 0 1px var(--fline),0 1px 3px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--acc);border:5px solid var(--ring);box-shadow:0 0 0 1px var(--fline)}
+
+/* taskbar */
+.bar{position:absolute;left:0;right:0;bottom:0;height:48px;background:var(--tb);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);border-top:1px solid var(--fline);display:flex;align-items:center;padding:0 6px;color:var(--ink);font-size:13px}
+.mid{position:absolute;left:50%;top:4px;transform:translateX(-50%);display:flex;gap:4px}
+.mid span{width:40px;height:40px;border-radius:6px;display:grid;place-items:center}
+.mid span i{width:22px;height:22px;border-radius:5px;display:block}
+.start i{background:var(--acc);-webkit-mask:linear-gradient(#000 0 0) 0 0/10px 10px no-repeat,linear-gradient(#000 0 0) 12px 0/10px 10px no-repeat,linear-gradient(#000 0 0) 0 12px/10px 10px no-repeat,linear-gradient(#000 0 0) 12px 12px/10px 10px no-repeat;mask:linear-gradient(#000 0 0) 0 0/10px 10px no-repeat,linear-gradient(#000 0 0) 12px 0/10px 10px no-repeat,linear-gradient(#000 0 0) 0 12px/10px 10px no-repeat,linear-gradient(#000 0 0) 12px 12px/10px 10px no-repeat}
+.tray{margin-left:auto;display:flex;align-items:center;gap:2px;height:100%}
+.wid{height:40px;padding:0 8px;border-radius:6px;display:flex;align-items:center;gap:9px;background:none;border:0;cursor:pointer;position:relative;white-space:nowrap}
+button.wid:hover,.wid[aria-expanded=true]{background:var(--hover)}
+.w2{display:grid;line-height:1.2;text-align:left}
+.w2 b{display:flex;align-items:center;gap:4px;font-weight:600;font-size:13px;color:var(--acc);font-variant-numeric:tabular-nums}
+.w2 small{display:flex;align-items:center;gap:4px;font-size:13px;opacity:.9}
+.w2 .i{width:15px;height:15px}
+.wnp{max-width:150px}.wnp b{color:var(--ink);display:block;overflow:hidden;text-overflow:ellipsis}.wnp small{display:block;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.sep{width:1px;height:24px;background:var(--fline)}
+.eq{display:flex;align-items:flex-end;gap:2px;height:16px}
+.eq i{width:3px;height:100%;border-radius:1px;background:var(--acc);transform-origin:bottom;transform:scaleY(.25)}
+.eq.on i{animation:eq .9s ease-in-out infinite alternate}
+.eq.on i:nth-child(2){animation-delay:-.3s;animation-duration:.7s}.eq.on i:nth-child(3){animation-delay:-.6s;animation-duration:1.1s}.eq.on i:nth-child(4){animation-delay:-.15s;animation-duration:.8s}
+@keyframes eq{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+.sys{display:flex;align-items:center;gap:8px;height:40px;padding:0 8px;border-radius:6px}
+.clock{display:grid;text-align:right;line-height:1.25;padding:0 8px;font-size:12.5px;font-size:13px}
+.osd{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:var(--fly);border:1px solid var(--fline);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;opacity:0;transition:opacity .2s}
+.osd.show{opacity:1}
+@container (max-width:1000px){.mid{display:none}}
+@container (max-width:470px){.clock,.sys .vol{display:none}}
+
+/* sections */
+.nav{display:flex;gap:6px;padding:12px max(5vw,16px);background:var(--bg2);border-bottom:1px solid var(--line)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:6px;font-size:14px}
+.nav a:hover{background:var(--hover)}
+.sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.size{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px}
+.alt .size{background:var(--bg)}
+.strip{height:48px;border-radius:8px;background:var(--tb);border:1px solid var(--fline);display:flex;align-items:center;justify-content:flex-end;padding:0 6px;margin-bottom:14px;overflow:hidden}
+.size p{font-size:15px;color:var(--mute);margin:0}
+.gest{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.gest span{padding:8px 12px;border-radius:999px;background:var(--hover);font-size:14px}
+.gest b{color:var(--acc);font-weight:600}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.col h3{display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:4px}
+.col h3 small{font-size:14px;font-weight:400;color:var(--mute)}
+.col.mvp h3{border-color:var(--acc)}
+.col ul{list-style:none;margin:0;padding:0}
+.col li{padding:12px 0;border-bottom:1px solid var(--line)}
+.col li b{display:block;font-weight:600}
+.col li span{color:var(--mute);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:2px;counter-reset:s;margin-top:8px}
+.steps div{background:var(--bg);padding:16px;counter-increment:s;position:relative}
+.steps div:first-child{border-radius:12px 0 0 12px}.steps div:last-child{border-radius:0 12px 12px 0}
+.steps b{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.steps b::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--accink);display:grid;place-items:center;font-size:13px;flex:none}
+.steps span{font-size:15px;color:var(--mute)}
+@media(max-width:860px){.steps div,.steps div:first-child,.steps div:last-child{border-radius:10px}.steps{gap:8px}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;padding:10px 12px;border-bottom:2px solid var(--ink)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+td:nth-child(2){color:var(--acc);font-weight:600}
+td:last-child{color:var(--mute)}
+.arch{display:grid;gap:10px}
+.layer{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
+.layer>b{font-size:15px}
+.layer>div{display:flex;flex-wrap:wrap;gap:8px}
+.layer span{padding:9px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.layer.ui span{background:var(--acc);color:var(--accink);border-color:transparent;font-weight:600}
+.layer.st span{border:2px solid var(--acc);font-weight:600}
+.down{margin-left:164px;color:var(--mute);font-size:13px;display:flex;align-items:center;gap:6px}
+@media(max-width:640px){.layer{grid-template-columns:1fr;gap:6px}.down{margin-left:0}}
+.tl{display:grid;gap:4px}
+.ph{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ph h3{font-size:16px}
+.ph p{font-size:15px;color:var(--mute);margin:4px 0 0}
+.ph .res{color:var(--ink);font-weight:500}
+.trk{position:relative;height:28px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/calc(100%/12) 100%;border-radius:4px}
+.trk i{position:absolute;top:4px;bottom:4px;border-radius:4px;background:var(--acc);display:flex;align-items:center;padding-left:8px;color:var(--accink);font-size:13px;font-style:normal;font-weight:600;white-space:nowrap}
+.trk .mvp{position:absolute;top:-6px;bottom:-6px;left:calc(100%*8/12);width:2px;background:var(--ink)}
+.scale{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:16px;font-size:13px;color:var(--mute)}
+.scale div{display:flex;justify-content:space-between}
+@media(max-width:700px){.ph,.scale{grid-template-columns:1fr;gap:8px}.scale>span{display:none}}
+.risk{display:grid;gap:0}
+.rk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;padding:16px 0;border-bottom:1px solid var(--line)}
+.rk b{font-weight:600}
+.rk p{margin:0;color:var(--mute);font-size:15px}
+.rk p::before{content:"→ ";color:var(--acc);font-weight:700}
+@media(max-width:700px){.rk{grid-template-columns:1fr;gap:6px}}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.next div{padding:18px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.next b{display:block;margin-bottom:4px}
+.next span{font-size:15px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute);text-align:center}
+@media(max-width:900px){.desk{grid-template-columns:1fr;min-height:0}.intro{padding-bottom:0}.slot{min-height:540px;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.eq.on i{animation:none;transform:scaleY(.7)}.row{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="desk" id="desk">
+  <div class="intro">
+    <h1>Obaka Soundbar</h1>
+    <p>Ein schlanker Lautstärkemixer für Windows 11: Er zeigt nur die Apps, die gerade Ton ausgeben, und sitzt als Widget direkt in der Taskleiste – mit Headset-Akku, Verbindung und laufendem Titel, so wie das Taskleisten-Widget von SteelSeries GG für das Arctis Nova 5.</p>
+    <dl class="facts">
+      <dt>Stack</dt><dd>C# · .NET 9 · WPF mit WPF-UI (Mica, Fluent)</dd>
+      <dt>Audio</dt><dd>Windows Core Audio + Windows-Mediensteuerung</dd>
+      <dt>Taskleiste</dt><dd>Eigenes Fenster in der Taskleiste, Tray-Icon als Fallback</dd>
+      <dt>Aufwand</dt><dd>MVP nach etwa 8, v1.0 nach etwa 12 Wochen Freizeit-Entwicklung (Schätzung)</dd>
+    </dl>
+    <div class="seg" role="group" aria-label="Widget-Größe">
+      <button id="v-cmp" data-v="cmp" aria-pressed="false">Kompakt</button>
+      <button id="v-std" data-v="std" aria-pressed="true">Standard</button>
+      <button id="v-ext" data-v="ext" aria-pressed="false">Erweitert</button>
+    </div>
+    <p class="hint">Zum Ausprobieren: Widget in der Taskleiste anklicken öffnet und schließt den Mixer, Mausrad über dem Widget ändert die Lautstärke, Pause lässt eine App nach 10 s aus „Aktiv“ verschwinden. Apps und Titel sind Beispieldaten.</p>
+  </div>
+
+  <div class="slot">
+    <section class="fly" id="fly" aria-label="Soundbar-Mixer">
+      <div class="fh">
+        <div class="logo" id="logo"></div>
+        <div class="t"><b>Soundbar</b><small id="devname">Arctis Nova 5 · Kopfhörer</small></div>
+        <button class="ib" id="devbtn" title="Ausgabegerät wechseln" aria-label="Ausgabegerät wechseln"></button>
+        <button class="ib" id="setbtn" title="Einstellungen" aria-label="Einstellungen"></button>
+      </div>
+      <div class="master">
+        <div class="lab"><span>Gesamtlautstärke</span><span id="mdev">Arctis Nova 5</span></div>
+        <button class="ib" id="mmute" aria-label="Alles stumm"></button>
+        <input type="range" id="mvol" min="0" max="100" value="64" aria-label="Gesamtlautstärke">
+        <span class="val" id="mval">64</span>
+      </div>
+      <div class="fbar">
+        <div class="seg" role="group" aria-label="Filter">
+          <button id="f-active" data-f="active" aria-pressed="true">Aktiv</button>
+          <button id="f-all" data-f="all" aria-pressed="false">Alle Apps</button>
+        </div>
+        <span class="cnt" id="cnt"></span>
+      </div>
+      <div class="list" id="apps"></div>
+      <div class="ff">
+        <span id="hs"></span>
+        <div class="d"><b>Arctis Nova 5</b><span id="hsline">82 % · 2,4 GHz · ca. 21 h übrig</span></div>
+        <button class="pill" id="mic"></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="bar">
+    <div class="mid" aria-hidden="true">
+      <span class="start"><i></i></span>
+      <span><i style="background:#2b88d8"></i></span>
+      <span><i style="background:#f2b01e"></i></span>
+      <span><i style="background:#1db954"></i></span>
+      <span><i style="background:#e8562a"></i></span>
+      <span><i style="background:#5865f2"></i></span>
+    </div>
+    <div class="tray">
+      <button class="wid" id="wid" aria-expanded="true" aria-controls="fly" title="Soundbar öffnen – Mausrad: Lautstärke"></button>
+      <span class="ib" id="chev" aria-hidden="true"></span>
+      <span class="sys" id="sys" aria-hidden="true"></span>
+      <span class="clock" id="clock"></span>
+    </div>
+    <div class="osd" id="osd"></div>
+  </div>
+</header>
+
+<nav class="nav scroll" aria-label="Abschnitte">
+  <a href="#widget">Taskleisten-Widget</a>
+  <a href="#features">Features</a>
+  <a href="#erkennung">Erkennung</a>
+  <a href="#technik">Technik</a>
+  <a href="#architektur">Architektur</a>
+  <a href="#roadmap">Roadmap</a>
+  <a href="#risiken">Risiken</a>
+  <a href="#start">Nächste Schritte</a>
+</nav>
+
+<section class="band" id="widget">
+  <div class="wrap">
+    <h2>Das Widget wächst mit dem Platz in der Taskleiste</h2>
+    <p class="lead">Drei Größen, die man in den Einstellungen wählt. Alle sitzen links vom Pfeil des Infobereichs, folgen Hell/Dunkel und der Akzentfarbe von Windows.</p>
+    <div class="sizes">
+      <div class="size"><div class="strip" id="s-cmp"></div><h3>Kompakt · ca. 90 px</h3><p>Headset-Akku und Verbindung, zweizeilig wie bei SteelSeries GG. Lädt das Headset, wird das Akku-Symbol zum Blitz.</p></div>
+      <div class="size"><div class="strip" id="s-std"></div><h3>Standard · ca. 260 px</h3><p>Zusätzlich der laufende Titel mit Mini-Equalizer. Ohne Wiedergabe zeigt er die lauteste aktive App.</p></div>
+      <div class="size"><div class="strip" id="s-ext"></div><h3>Erweitert · ca. 340 px</h3><p>Zusätzlich Gesamtlautstärke und Mikrofon-Status – praktisch bei Calls, weil man sofort sieht, ob man stumm ist.</p></div>
+    </div>
+    <div class="gest">
+      <span><b>Klick</b> Mixer öffnen</span>
+      <span><b>Mausrad</b> Gesamtlautstärke ±2</span>
+      <span><b>Strg + Mausrad</b> nur die spielende App</span>
+      <span><b>Mittelklick</b> stumm</span>
+      <span><b>Rechtsklick</b> Ausgabegerät, Einstellungen, Beenden</span>
+      <span><b>Hover</b> Tooltip mit Akku-Restzeit</span>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="features">
+  <div class="wrap">
+    <h2>Features: erst ein sauberer Mixer, dann Komfort</h2>
+    <p class="lead">Das MVP beantwortet eine Frage: Was macht gerade Ton, und wie laut? Alles Weitere baut darauf auf und bleibt optional, damit die Oberfläche minimal bleibt.</p>
+    <div class="feat">
+      <div class="col mvp">
+        <h3>MVP <small>v0.1 – v0.5</small></h3>
+        <ul>
+          <li><b>Nur Apps, die gerade spielen</b><span>Erkannt über den Live-Pegel; stille Apps verblassen und verschwinden nach 10 s. Umschalter „Alle Apps“.</span></li>
+          <li><b>Lautstärke und Stumm pro App</b><span>Slider, Mausrad über der Zeile, Klick aufs App-Icon schaltet stumm. Dazu die Gesamtlautstärke.</span></li>
+          <li><b>Live-Pegel</b><span>Dünne Pegelleiste unter jedem Slider – man sieht sofort, welche App laut ist.</span></li>
+          <li><b>Now Playing</b><span>Titel, Interpret, Cover und Zurück/Pause/Weiter für Spotify, Browser und alle Apps mit Windows-Mediensteuerung.</span></li>
+          <li><b>Taskleisten-Widget</b><span>Akku, Verbindung, laufender Titel; Klick öffnet den Mixer direkt darüber.</span></li>
+          <li><b>Headset-Akku</b><span>Bluetooth-Akkustand von Windows, 2.4-GHz-Dongles wie beim Arctis Nova 5 über HID.</span></li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>v1.0 <small>Komfort</small></h3>
+        <ul>
+          <li><b>Ausgabegerät wechseln</b><span>Kopfhörer ↔ Lautsprecher mit einem Klick oder Hotkey.</span></li>
+          <li><b>Mikrofon-Status</b><span>Stumm-Anzeige im Widget und globaler Hotkey zum Stummschalten.</span></li>
+          <li><b>Lautstärken merken</b><span>Pro App gespeichert und beim nächsten Start wiederhergestellt.</span></li>
+          <li><b>Akku-Warnung</b><span>Windows-Benachrichtigung bei 15 % und 5 %, Hinweis, wenn voll geladen.</span></li>
+          <li><b>Farben</b><span>Windows-Akzentfarbe oder Akzent aus dem Cover; Hell/Dunkel folgt dem System, Mica-Hintergrund.</span></li>
+          <li><b>Autostart und Updates</b><span>Startet mit Windows, prüft GitHub Releases und aktualisiert sich selbst.</span></li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>Später <small>Ideen</small></h3>
+        <ul>
+          <li><b>Auto-Ducking</b><span>Musik wird leiser, sobald in Discord oder Teams jemand spricht.</span></li>
+          <li><b>Ausgabegerät pro App</b><span>Spiel auf Headset, Musik auf Lautsprecher – nutzt eine undokumentierte API, daher experimentell.</span></li>
+          <li><b>Sleep-Timer</b><span>Nach 30/60 min langsam ausblenden und pausieren.</span></li>
+          <li><b>Headset-Funktionen</b><span>ANC, Sidetone, EQ-Presets – soweit das Headset sie über HID anbietet.</span></li>
+          <li><b>Mehrere Monitore</b><span>Widget auf jeder Taskleiste, Mixer öffnet am richtigen Bildschirm.</span></li>
+          <li><b>Mini-Player</b><span>Frei schwebendes Fenster mit Cover für den zweiten Bildschirm.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="erkennung">
+  <div class="wrap">
+    <h2>So erkennt die App, wer gerade spielt</h2>
+    <p class="lead">Windows liefert pro App eine Audio-Session. Ob dort wirklich etwas zu hören ist, entscheidet der Pegel – nicht der Status allein, denn viele Apps halten Streams offen, ohne zu spielen.</p>
+    <div class="steps">
+      <div><b>Sessions finden</b><span><code>IAudioSessionManager2</code> listet jede App mit Audio-Stream; ein Event meldet neue.</span></div>
+      <div><b>Wirklich hörbar?</b><span>Zustand „Active“ und Spitzenpegel über 0,001 für mindestens 300 ms.</span></div>
+      <div><b>Name und Icon</b><span>Prozess-ID → EXE → Icon und Anzeigename; Systemsounds und Store-Apps gesondert.</span></div>
+      <div><b>Medien zuordnen</b><span>Medien-Session über AppUserModelId oder Prozessname mit der Audio-Session verknüpfen.</span></div>
+      <div><b>Ausblenden</b><span>Nach 10 s Stille verblasst die Zeile und fällt aus dem Filter „Aktiv“.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="technik">
+  <div class="wrap">
+    <h2>Technik: .NET und WPF, weil das Widget in die Taskleiste muss</h2>
+    <p class="lead">WinUI 3 sieht nativer aus, aber seine Fenster lassen sich kaum transparent in fremde Fenster einsetzen. WPF mit der Bibliothek WPF-UI liefert denselben Windows-11-Look und lässt sich frei einbetten.</p>
+    <table class="stack">
+      <thead><tr><th>Bereich</th><th>Wahl</th><th>Warum</th></tr></thead>
+      <tbody>
+        <tr><td>Sprache</td><td>C# mit .NET 9</td><td>Direkter Zugriff auf Win32- und WinRT-APIs, Auslieferung als eine einzelne EXE.</td></tr>
+        <tr><td>Oberfläche</td><td>WPF + WPF-UI</td><td>Mica, Fluent-Controls, abgerundete Ecken; Fenster lassen sich randlos und transparent in die Taskleiste setzen.</td></tr>
+        <tr><td>Audio</td><td>Core Audio über NAudio oder CsWin32</td><td>Sessions je App, Lautstärke und Stumm (<code>ISimpleAudioVolume</code>), Pegel (<code>IAudioMeterInformation</code>), Geräte-Events.</td></tr>
+        <tr><td>Medien</td><td>Windows.Media.Control</td><td>Titel, Interpret, Cover und Steuerung für alle Apps, die die Windows-Mediensteuerung nutzen.</td></tr>
+        <tr><td>Akku</td><td>Bluetooth-Eigenschaft + HeadsetControl</td><td>Bluetooth-Headsets meldet Windows selbst; 2.4-GHz-Dongles brauchen das herstellerspezifische HID-Protokoll.</td></tr>
+        <tr><td>Struktur</td><td>MVVM mit CommunityToolkit.Mvvm</td><td>Ein gemeinsamer Zustand für Mixer, Widget und Tray-Icon.</td></tr>
+        <tr><td>Verteilung</td><td>Single-File-EXE + GitHub Releases</td><td>Kein Installer nötig, Self-Update über Releases; später optional winget.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band" id="architektur">
+  <div class="wrap">
+    <h2>Architektur: Dienste füllen einen Zustand, drei Oberflächen lesen ihn</h2>
+    <p class="lead">Die Windows-Schnittstellen stecken hinter kleinen Diensten. Mixer, Widget und Tray kennen nur den gemeinsamen Zustand – so lässt sich jede Oberfläche einzeln bauen und testen.</p>
+    <div class="arch">
+      <div class="layer ui"><b>Oberflächen</b><div><span>Mixer-Flyout</span><span>Taskleisten-Widget</span><span>Tray-Icon und Menü</span><span>Einstellungen</span></div></div>
+      <div class="down" aria-hidden="true">▲ bindet an</div>
+      <div class="layer st"><b>Zustand</b><div><span>AppState: Apps · NowPlaying · Headset · Ausgabegerät · Mikrofon</span></div></div>
+      <div class="down" aria-hidden="true">▲ aktualisieren</div>
+      <div class="layer"><b>Dienste</b><div><span>AudioSessionService</span><span>MediaService</span><span>HeadsetService</span><span>DeviceService</span><span>TaskbarHost</span><span>SettingsStore</span></div></div>
+      <div class="down" aria-hidden="true">▲ kapseln</div>
+      <div class="layer"><b>Windows</b><div><span>Core Audio (WASAPI)</span><span>Mediensteuerung</span><span>HID und Bluetooth</span><span>Shell: Taskleiste, Tray</span><span>AppData-Einstellungen</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="roadmap">
+  <div class="wrap">
+    <h2>Roadmap: das riskanteste Teil zuerst</h2>
+    <p class="lead">Ob sich das Widget stabil in die Taskleiste setzen lässt, entscheidet über das ganze Konzept. Deshalb beginnt der Plan mit drei Prototypen, bevor Oberfläche entsteht.</p>
+    <div class="scale"><span></span><div><span>Woche 1</span><span>Woche 6</span><span>Woche 12</span></div></div>
+    <div class="tl">
+      <div class="ph"><div><h3>Phase 0 · Prototypen</h3><p>Fenster in der Taskleiste, Sessions mit Pegel, Akku des Arctis Nova 5 auslesen.</p><p class="res">Ergebnis: Go/No-Go fürs Taskleisten-Widget</p></div><div class="trk"><i style="left:0;width:calc(100%*2/12)">2 Wo.</i></div></div>
+      <div class="ph"><div><h3>Phase 1 · Audio-Kern</h3><p>AudioSessionService mit Events, Pegel-Abfrage, Name und Icon, MediaService.</p><p class="res">Ergebnis: Debug-Ansicht zeigt aktive Apps live</p></div><div class="trk"><i style="left:calc(100%*2/12);width:calc(100%*2/12)">2 Wo.</i></div></div>
+      <div class="ph"><div><h3>Phase 2 · Mixer-Flyout</h3><p>Mica-Fenster, App-Zeilen, Slider, Pegel, Now Playing, Filter, Tray-Icon.</p><p class="res">Ergebnis: v0.3, Mixer über das Tray-Icon</p></div><div class="trk"><i style="left:calc(100%*3/12);width:calc(100%*3/12)">3 Wo.</i></div></div>
+      <div class="ph"><div><h3>Phase 3 · Taskleisten-Widget</h3><p>Einbetten, Positionieren, drei Größen, Mausrad und Klicks, Neu-Andocken nach Explorer-Neustart.</p><p class="res">Ergebnis: v0.5 = MVP</p></div><div class="trk"><i style="left:calc(100%*5/12);width:calc(100%*3/12)">3 Wo.</i><b class="mvp" title="MVP"></b></div></div>
+      <div class="ph"><div><h3>Phase 4 · Headset und Geräte</h3><p>Bluetooth- und HID-Akku, Ladeanzeige, Warnungen, Ausgabegerät, Mikrofon.</p><p class="res">Ergebnis: Akku live im Widget</p></div><div class="trk"><i style="left:calc(100%*7/12);width:calc(100%*2/12)">2 Wo.</i></div></div>
+      <div class="ph"><div><h3>Phase 5 · Komfort</h3><p>Einstellungen, Hotkeys, Autostart, Lautstärken merken, Farben.</p><p class="res">Ergebnis: v0.9, feature-komplett</p></div><div class="trk"><i style="left:calc(100%*9/12);width:calc(100%*2/12)">2 Wo.</i></div></div>
+      <div class="ph"><div><h3>Phase 6 · Release</h3><p>Beta auf eigenen PCs, Performance, Single-File-EXE, Self-Update.</p><p class="res">Ergebnis: v1.0</p></div><div class="trk"><i style="left:calc(100%*11/12);width:calc(100%*1/12)">1</i></div></div>
+    </div>
+    <p class="note">Wochen bei Freizeit-Tempo von etwa 8–10 Stunden pro Woche geschätzt; Phasen überlappen bewusst. Die schwarze Linie markiert das MVP nach Woche 8.</p>
+  </div>
+</section>
+
+<section class="band" id="risiken">
+  <div class="wrap">
+    <h2>Risiken und wie der Plan sie abfängt</h2>
+    <div class="risk">
+      <div class="rk"><b>Windows 11 hat keine offizielle Schnittstelle für Taskleisten-Widgets mehr – DeskBands wurden entfernt.</b><p>Eigenes randloses Fenster als Kind der Taskleiste (<code>Shell_TrayWnd</code>), wie es Tools wie TrafficMonitor machen. Nach einem Explorer-Neustart (<code>TaskbarCreated</code>) neu andocken. Fallback: Tray-Icon mit Flyout, das immer funktioniert.</p></div>
+      <div class="rk"><b>Das Widgets-Board von Windows (Win+W) passt nicht.</b><p>Es zeigt nur Adaptive Cards, aktualisiert selten und kennt keine Slider. Darum ein eigenes Fenster statt eines Widget-Providers.</p></div>
+      <div class="rk"><b>Das Taskleisten-Layout ändert sich mit Updates, Ausrichtung und Skalierung.</b><p>Platz am Infobereich (<code>TrayNotifyWnd</code>) messen, bei Größen- und DPI-Änderung neu berechnen, Abstand in den Einstellungen korrigierbar.</p></div>
+      <div class="rk"><b>Der Akku über 2.4 GHz ist herstellerspezifisch, und SteelSeries GG belegt das Gerät eventuell parallel.</b><p>HeadsetControl als eigenen Prozess aufrufen (GPL-3.0, daher nicht einbinden). Im Prototyp prüfen, ob das Arctis Nova 5 unterstützt wird; sonst die HID-Berichte mit USBPcap mitschneiden.</p></div>
+      <div class="rk"><b>Medien-Infos und Audio-Session passen nicht immer zusammen (Browser-Tabs, Spiele).</b><p>Abgleich über AppUserModelId und Prozessname; ohne Treffer zeigt die Zeile nur Name, Lautstärke und Pegel.</p></div>
+      <div class="rk"><b>Ständige Pegel-Abfrage kostet Leistung.</b><p>30 Hz nur bei offenem Mixer, sonst 4 Hz für den Mini-Equalizer. Ziel: unter 1 % CPU und 60 MB RAM im Leerlauf.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="start">
+  <div class="wrap">
+    <h2>Nächste Schritte</h2>
+    <div class="next">
+      <div><b>Taskleisten-Prototyp</b><span>Ein 260 × 40 px großes Fenster in die Taskleiste setzen, das einen Explorer-Neustart übersteht.</span></div>
+      <div><b>Akku testen</b><span>HeadsetControl mit dem Arctis Nova 5 ausprobieren: <code>headsetcontrol -b</code>, einmal mit und ohne laufendes GG.</span></div>
+      <div><b>Projekt anlegen</b><span>.NET 9, WPF, WPF-UI, CommunityToolkit.Mvvm; Repository mit Release-Workflow.</span></div>
+      <div><b>Eine Entscheidung</b><span>Soll das Widget auch ohne Headset nützlich sein? Dann startet „Standard“ ohne Akku-Anzeige.</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>Obaka Soundbar · Entwicklungsplan und Design-Preview</footer>
+
+<script>
+{
+const I={
+ spk:'<path d="M4 9h3l4-4v14l-4-4H4z"/><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+ mute:'<path d="M4 9h3l4-4v14l-4-4H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>',
+ play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+ pause:'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/>',
+ next:'<path d="M6 6v12l8.5-6z" fill="currentColor" stroke="none"/><path d="M18 6v12"/>',
+ prev:'<path d="M18 6v12l-8.5-6z" fill="currentColor" stroke="none"/><path d="M6 6v12"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+ head:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+ micoff:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16"/>',
+ up:'<path d="M6 15l6-6 6 6"/>',
+ dev:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ wifi:'<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.7 15.8a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/>',
+ bolt:'<path d="M13 3L6 13h5l-1 8 7-10h-5z" fill="currentColor" stroke="none"/>',
+ logo:'<path d="M5 9v6M9 6v12M13 9v6M17 7.5v9M21 10.5v3" stroke-width="2.2"/>'
+};
+const bat=p=>`<rect x="2" y="7" width="18" height="10" rx="2.5"/><path d="M22.5 10.5v3"/><rect x="4" y="9" width="${(14*p/100).toFixed(1)}" height="6" rx="1" fill="currentColor" stroke="none"/>`;
+const sv=(p,c='')=>`<svg viewBox="0 0 24 24" class="i ${c}" aria-hidden="true">${p}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const devs=[['Arctis Nova 5','Kopfhörer'],['Lautsprecher','Realtek Audio'],['LG UltraGear','HDMI']];
+const S={open:true,filter:'active',v:'std',master:64,mMute:false,mic:true,dev:0,bat:82,apps:[
+ {id:'sp',name:'Spotify',l:'S',col:'#1db954',vol:72,muted:false,m:{t:'Nachtfahrt',a:'Lumen Drive',c:['#ff7a59','#ffc94d'],on:true}},
+ {id:'ff',name:'Firefox',l:'F',col:'#e8562a',vol:94,muted:false,m:{t:'Lo-fi Beats zum Lernen',a:'YouTube',c:['#0f9b8e','#1f3a60'],on:true}},
+ {id:'dc',name:'Discord',l:'D',col:'#5865f2',vol:80,muted:false,sub:'Sprachkanal · 3 Personen',on:true},
+ {id:'gm',name:'Hollow Ridge',l:'H',col:'#3a7d44',vol:55,muted:false,sub:'Spiel · gerade still',on:false},
+ {id:'sy',name:'Systemsounds',l:'W',col:'#6b6b6b',vol:100,muted:false,sub:'Windows',on:false}
+]};
+const isOn=a=>a.m?a.m.on:a.on;
+const shown=a=>isOn(a)||(a.offAt&&Date.now()-a.offAt<10000);
+const np=()=>S.apps.find(a=>a.m&&a.m.on&&!a.muted)||null;
+const anyPlay=()=>!S.mMute&&S.apps.some(a=>isOn(a)&&!a.muted);
+
+function setP(r){r.style.setProperty('--p',r.value+'%')}
+
+function row(a){
+ const art=a.m?`--c1:${a.m.c[0]};--c2:${a.m.c[1]}`:`--c1:${a.col};--c2:${a.col}`;
+ const sub=a.m?`${a.m.t} · ${a.m.a}`:a.sub;
+ const mc=a.m?`<div class="mc"><button class="ib" data-act="prev" data-id="${a.id}" aria-label="Zurück">${sv(I.prev)}</button><button class="ib" data-act="play" data-id="${a.id}" aria-label="${a.m.on?'Pause':'Abspielen'}">${sv(a.m.on?I.pause:I.play)}</button><button class="ib" data-act="next" data-id="${a.id}" aria-label="Weiter">${sv(I.next)}</button></div>`:'';
+ return `<div class="row${isOn(a)?'':' fade'}" data-id="${a.id}">
+  <button class="art" style="${art}" data-act="mute" data-id="${a.id}" aria-label="${esc(a.name)} stumm schalten">${a.m?`<span class="bd" style="background:${a.col}">${a.l}</span>`:a.l}${a.muted?`<span class="mx">${sv(I.mute)}</span>`:''}</button>
+  <div><div class="top"><div class="nm"><b>${esc(a.name)}</b><small>${esc(sub)}</small></div>${mc}</div>
+  <div class="ctl"><button class="ib" data-act="mute" data-id="${a.id}" aria-label="Stumm">${sv(a.muted?I.mute:I.spk)}</button><input type="range" min="0" max="100" value="${a.vol}" data-id="${a.id}" id="vol-${a.id}" aria-label="Lautstärke ${esc(a.name)}"><span class="val">${a.vol}</span></div>
+  <div class="meter"><i></i></div></div></div>`;
+}
+
+function widget(v){
+ const n=np(),on=anyPlay();
+ let h=`${sv(I.head)}<span class="w2"><b>${sv(bat(S.bat))}${S.bat} %</b><small>${sv(I.wifi)}2,4 GHz</small></span>`;
+ if(v!=='cmp'){
+  const t=n?n.m.t:(S.apps.find(a=>isOn(a)&&!a.muted)||{name:'Nichts läuft'}).name;
+  const a=n?n.m.a:(on?'spielt gerade':'Stille');
+  h+=`<span class="sep"></span><span class="eq${on?' on':''}"><i></i><i></i><i></i><i></i></span><span class="w2 wnp"><b>${esc(t)}</b><small>${esc(a)}</small></span>`;
+ }
+ if(v==='ext')h+=`<span class="sep"></span><span class="w2"><b>${sv(S.mMute?I.mute:I.spk)}${S.mMute?'stumm':S.master}</b><small>${sv(S.mic?I.mic:I.micoff)}${S.mic?'Mic an':'Mic aus'}</small></span>`;
+ return h;
+}
+
+function renderList(){
+ const list=S.filter==='active'?S.apps.filter(shown):S.apps;
+ $('#apps').innerHTML=list.length?list.map(row).join(''):'<div class="empty">Gerade spielt nichts.</div>';
+ $('#apps').querySelectorAll('input[type=range]').forEach(setP);
+ const n=S.apps.filter(isOn).length;
+ $('#cnt').textContent=`${n} ${n===1?'App spielt':'Apps spielen'}`;
+}
+function renderBar(){
+ $('#wid').innerHTML=widget(S.v);
+ $('#wid').setAttribute('aria-expanded',S.open);
+ for(const v of ['cmp','std','ext'])$('#s-'+v).innerHTML=`<span class="wid">${widget(v)}</span><span class="ib">${sv(I.up)}</span>`;
+ $('#mmute').innerHTML=sv(S.mMute?I.mute:I.spk);
+ $('#mic').innerHTML=sv(S.mic?I.mic:I.micoff)+(S.mic?'Mikro an':'Mikro aus');
+ $('#mic').setAttribute('aria-pressed',!S.mic);
+ const d=devs[S.dev];
+ $('#devname').textContent=`${d[0]} · ${d[1]}`;$('#mdev').textContent=d[0];
+}
+function render(){renderList();renderBar()}
+
+$('#logo').innerHTML=sv(I.logo);
+$('#devbtn').innerHTML=sv(I.dev);
+$('#setbtn').innerHTML=sv(I.gear);
+$('#chev').innerHTML=sv(I.up);
+$('#hs').innerHTML=sv(I.head);
+$('#sys').innerHTML=sv(I.wifi)+`<span class="vol">${sv(I.spk)}</span>`+sv(bat(91));
+const mvol=$('#mvol');setP(mvol);
+
+function setMaster(x){
+ S.master=Math.max(0,Math.min(100,x));mvol.value=S.master;setP(mvol);$('#mval').textContent=S.master;
+ if(S.v==='ext')renderBar();
+}
+
+$('#apps').addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const a=S.apps.find(x=>x.id===b.dataset.id);if(!a)return;
+ const act=b.dataset.act;
+ if(act==='mute')a.muted=!a.muted;
+ if(act==='play'&&a.m){a.m.on=!a.m.on;a.offAt=a.m.on?0:Date.now()}
+ if(act==='next'&&a.m){a.m.t=a.m.t==='Nachtfahrt'?'Glasdach':a.m.t==='Glasdach'?'Nachtfahrt':a.m.t;a.m.c.reverse();a.m.on=true;a.offAt=0}
+ if(act==='prev'&&a.m){a.m.on=true;a.offAt=0}
+ render();
+});
+$('#apps').addEventListener('input',e=>{
+ const r=e.target;if(r.type!=='range')return;
+ const a=S.apps.find(x=>x.id===r.dataset.id);a.vol=+r.value;setP(r);r.nextElementSibling.textContent=r.value;
+});
+$('#apps').addEventListener('wheel',e=>{
+ const rw=e.target.closest('.row');if(!rw)return;e.preventDefault();
+ const r=rw.querySelector('input[type=range]'),a=S.apps.find(x=>x.id===rw.dataset.id);
+ a.vol=Math.max(0,Math.min(100,a.vol+(e.deltaY<0?2:-2)));r.value=a.vol;setP(r);r.nextElementSibling.textContent=a.vol;
+},{passive:false});
+mvol.addEventListener('input',()=>setMaster(+mvol.value));
+$('#mmute').addEventListener('click',()=>{S.mMute=!S.mMute;render()});
+$('#mic').addEventListener('click',()=>{S.mic=!S.mic;renderBar()});
+$('#devbtn').addEventListener('click',()=>{S.dev=(S.dev+1)%devs.length;renderBar()});
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{
+ S.filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderList();
+}));
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{
+ S.v=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderBar();
+}));
+const fly=$('#fly'),wid=$('#wid'),osd=$('#osd');
+wid.addEventListener('click',()=>{S.open=!S.open;fly.hidden=!S.open;renderBar()});
+wid.addEventListener('auxclick',e=>{if(e.button===1){e.preventDefault();S.mMute=!S.mMute;render();flash(S.mMute?'Stumm':'Ton an')}});
+let ot;
+function flash(t){osd.textContent=t;osd.style.left=(wid.offsetLeft+wid.offsetWidth/2)+'px';osd.classList.add('show');clearTimeout(ot);ot=setTimeout(()=>osd.classList.remove('show'),1100)}
+wid.addEventListener('wheel',e=>{
+ e.preventDefault();
+ if(e.ctrlKey){const n=np();if(n){n.vol=Math.max(0,Math.min(100,n.vol+(e.deltaY<0?2:-2)));renderList();flash(`${n.name} ${n.vol}`)}return}
+ setMaster(S.master+(e.deltaY<0?2:-2));flash(`Lautstärke ${S.master}`);
+},{passive:false});
+$('#desk').addEventListener('click',e=>{if(S.open&&!e.target.closest('.fly,.bar,.intro')){S.open=false;fly.hidden=true;renderBar()}});
+
+function clock(){const d=new Date();$('#clock').innerHTML=`<span>${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span><span>${d.toLocaleDateString('de-DE')}</span>`}
+clock();setInterval(clock,30000);
+
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const lv={};let last=0;
+function tick(t){
+ if(t-last>60){last=t;
+  for(const rw of document.querySelectorAll('#apps .row')){
+   const a=S.apps.find(x=>x.id===rw.dataset.id);
+   const live=isOn(a)&&!a.muted&&!S.mMute;
+   const tgt=live?(still.matches?.6:.35+Math.random()*.65)*a.vol/100*Math.min(1,S.master/60):0;
+   lv[a.id]=(lv[a.id]||0)*.45+tgt*.55;
+   rw.querySelector('.meter i').style.width=(lv[a.id]*100).toFixed(1)+'%';
+  }
+ }
+ requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+setInterval(()=>{if(S.filter==='active'&&S.apps.some(a=>a.offAt&&!isOn(a)&&Date.now()-a.offAt>=10000&&Date.now()-a.offAt<11500))renderList()},1000);
+
+render();
+}
+</script>
+</body>
+</html>

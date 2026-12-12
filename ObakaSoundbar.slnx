@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/spikes/">
+    <Project Path="spikes/TaskbarSpike/TaskbarSpike.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/ObakaSoundbar.App/ObakaSoundbar.App.csproj" />
+    <Project Path="src/ObakaSoundbar.Core/ObakaSoundbar.Core.csproj" />
+    <Project Path="src/ObakaSoundbar.DebugView/ObakaSoundbar.DebugView.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ObakaSoundbar.Core.Tests/ObakaSoundbar.Core.Tests.csproj" />
+  </Folder>
+</Solution>

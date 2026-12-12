@@ -1,0 +1,94 @@
+<Window x:Class="ObakaSoundbar.App.Widget.WidgetWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:ObakaSoundbar.Ui"
+        Title="Obaka Soundbar Widget"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" Focusable="False"
+        Width="200" Height="48" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        FontFamily="{StaticResource TextFont}" FontSize="12" Foreground="{DynamicResource Text}">
+    <Window.Resources>
+        <ui:VisibleWhenConverter x:Key="Vis"/>
+        <Style x:Key="Bar" TargetType="Rectangle">
+            <Setter Property="Width" Value="3"/>
+            <Setter Property="RadiusX" Value="1"/>
+            <Setter Property="RadiusY" Value="1"/>
+            <Setter Property="Margin" Value="0,0,2,0"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Fill" Value="{DynamicResource Accent}"/>
+        </Style>
+        <Style x:Key="BatteryColor" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding BatteryLow}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource Critical}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TaskbarButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Focusable" Value="False"/>
+        </Style>
+    </Window.Resources>
+
+    <!-- Background must not be fully transparent: alpha-0 pixels of a layered window are click-through. -->
+    <Border x:Name="Root" Background="#01000000" CornerRadius="4" Margin="0,4" Padding="8,0"
+            ToolTip="{Binding Tooltip}" ToolTipService.InitialShowDelay="700">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+
+            <!-- Headset battery: two lines like the SteelSeries GG widget -->
+            <StackPanel Orientation="Horizontal" Visibility="{Binding ShowBattery, Converter={StaticResource Vis}}">
+                <StackPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding BatteryGlyph}" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                   VerticalAlignment="Center" Margin="0,0,5,0" Style="{StaticResource BatteryColor}"/>
+                        <TextBlock Text="{Binding BatteryText}" FontWeight="SemiBold" Style="{StaticResource BatteryColor}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Opacity="0.85">
+                        <TextBlock Text="&#xE701;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="1,0,6,0"/>
+                        <TextBlock Text="{Binding ConnectionText}"/>
+                    </StackPanel>
+                </StackPanel>
+                <Border Width="1" Height="24" Margin="10,0" Background="{DynamicResource Divider}"
+                        Visibility="{Binding ShowBatterySeparator, Converter={StaticResource Vis}}"/>
+            </StackPanel>
+
+            <!-- Now playing (Standard, Erweitert) -->
+            <StackPanel Orientation="Horizontal" Visibility="{Binding ShowNowPlaying, Converter={StaticResource Vis}}">
+                <StackPanel x:Name="Eq" Orientation="Horizontal" Height="16" Width="18" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <Rectangle Style="{StaticResource Bar}" Height="{Binding Bar1}"/>
+                    <Rectangle Style="{StaticResource Bar}" Height="{Binding Bar2}"/>
+                    <Rectangle Style="{StaticResource Bar}" Height="{Binding Bar3}"/>
+                    <Rectangle Style="{StaticResource Bar}" Height="{Binding Bar4}" Margin="0"/>
+                </StackPanel>
+                <StackPanel Width="140" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Artist}" Opacity="0.75" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="4,0,0,0" VerticalAlignment="Center"
+                            Visibility="{Binding ShowControls, Converter={StaticResource Vis}}">
+                    <Button Style="{StaticResource TaskbarButton}" Content="&#xE892;" Command="{Binding PreviousCommand}"
+                            IsEnabled="{Binding CanPrevious}" ToolTip="Zurück"/>
+                    <Button x:Name="PlayBtn" Style="{StaticResource TaskbarButton}" Content="&#xE768;" Command="{Binding PlayPauseCommand}"
+                            IsEnabled="{Binding HasMedia}" ToolTip="Abspielen/Pause"/>
+                    <Button Style="{StaticResource TaskbarButton}" Content="&#xE893;" Command="{Binding NextCommand}"
+                            IsEnabled="{Binding CanNext}" ToolTip="Weiter"/>
+                </StackPanel>
+                <Border Width="1" Height="24" Margin="10,0" Background="{DynamicResource Divider}"/>
+            </StackPanel>
+
+            <!-- Master volume; in "Erweitert" the second line is the microphone -->
+            <StackPanel Orientation="Horizontal" Visibility="{Binding ShowVolume, Converter={StaticResource Vis}}">
+                <TextBlock Text="{Binding VolumeGlyph}" FontFamily="{StaticResource IconFont}" FontSize="16"
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <StackPanel VerticalAlignment="Center" MinWidth="44">
+                    <TextBlock Text="{Binding VolumeText}" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+                    <TextBlock Text="{Binding VolumeLine}" Opacity="0.85" TextTrimming="CharacterEllipsis" MaxWidth="150"/>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
