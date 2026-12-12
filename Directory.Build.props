@@ -2,7 +2,7 @@
   <!-- One version for all projects. A release tag vX.Y.Z must match it; the release workflow
        overrides Version and UpdateRepo from the tag and the repository it runs in. -->
   <PropertyGroup>
-    <Version>0.9.3</Version>
+    <Version>0.9.4</Version>
     <UpdateRepo>dashibo/ObakaSoundbar</UpdateRepo>
   </PropertyGroup>
 </Project>

@@ -134,7 +134,7 @@ public partial class App : Application, ISettingsHost
     {
         var widget = new WidgetWindow(widgetVm!, () => host?.Reposition());
         widget.Clicked += () => flyout?.Toggle(WidgetRightEdge());
-        widget.MenuRequested += () => TrayIcon.ShowMenuAtCursor(BuildMenu());
+        widget.MenuRequested += () => Dispatcher.BeginInvoke(ShowNativeMenu);   // after the mouse-up has been handled
         return widget;
     }
 
@@ -213,47 +213,70 @@ public partial class App : Application, ISettingsHost
 
     // ---- Menu ------------------------------------------------------------------------------
 
-    ContextMenu BuildMenu()
-    {
-        var menu = new ContextMenu();
-        void Add(string glyph, string header, Action action)
-        {
-            var item = new MenuItem
-            {
-                Header = header,
-                Icon = new TextBlock { Text = glyph, FontFamily = (System.Windows.Media.FontFamily)FindResource("IconFont"), FontSize = 14 },
-            };
-            item.Click += (_, _) => action();
-            menu.Items.Add(item);
-        }
+    /// <summary>One entry of the app menu; no action means a separator.</summary>
+    readonly record struct MenuEntry(string Glyph, string Header, Action? Action, bool Checked = false);
 
-        Add("", "Mixer öffnen", OpenMixer);
+    List<MenuEntry> MenuEntries()
+    {
+        var list = new List<MenuEntry>();
+        void Add(string glyph, string header, Action action, bool isChecked = false) => list.Add(new(glyph, header, action, isChecked));
+        void Separator() => list.Add(new("", "", null));
+
+        Add("\uE767", "Mixer öffnen", OpenMixer);
         if (latest?.Mic is { } mic)
-            Add(mic.Muted ? "" : "", mic.Muted ? "Mikrofon einschalten" : "Mikrofon stummschalten", ToggleMic);
+            Add(mic.Muted ? "\uE720" : "\uEC54", mic.Muted ? "Mikrofon einschalten" : "Mikrofon stummschalten", ToggleMic);
 
         // Output devices: the Windows default has a check mark.
         var devices = latest?.Devices ?? [];
         if (devices.Count > 1)
         {
-            menu.Items.Add(new Separator());
+            Separator();
             foreach (var d in devices)
             {
                 var id = d.Id;
-                Add(d.IsDefault ? CheckGlyph : "", MixerViewModel.ShortDeviceName(d.Name), () => mixer!.Audio.SetDefaultDevice(id));
+                Add("", MixerViewModel.ShortDeviceName(d.Name), () => mixer!.Audio.SetDefaultDevice(id), d.IsDefault);
             }
         }
 
-        menu.Items.Add(new Separator());
-        Add(settings.WidgetEnabled && settings.WidgetSize == WidgetSize.Compact ? CheckGlyph : "", "Widget: Kompakt", () => SetWidget(true, WidgetSize.Compact));
-        Add(settings.WidgetEnabled && settings.WidgetSize == WidgetSize.Standard ? CheckGlyph : "", "Widget: Standard", () => SetWidget(true, WidgetSize.Standard));
-        Add(settings.WidgetEnabled && settings.WidgetSize == WidgetSize.Extended ? CheckGlyph : "", "Widget: Erweitert", () => SetWidget(true, WidgetSize.Extended));
-        Add(!settings.WidgetEnabled ? CheckGlyph : "", "Widget ausblenden", () => SetWidget(false, settings.WidgetSize));
-        menu.Items.Add(new Separator());
-        Add("", "Einstellungen …", OpenSettings);
-        Add("", "Lautstärkemixer von Windows", () => OpenUri("ms-settings:apps-volume"));
-        menu.Items.Add(new Separator());
-        Add("", "Beenden", Quit);
+        Separator();
+        Add("", "Widget: Kompakt", () => SetWidget(true, WidgetSize.Compact), settings.WidgetEnabled && settings.WidgetSize == WidgetSize.Compact);
+        Add("", "Widget: Standard", () => SetWidget(true, WidgetSize.Standard), settings.WidgetEnabled && settings.WidgetSize == WidgetSize.Standard);
+        Add("", "Widget: Erweitert", () => SetWidget(true, WidgetSize.Extended), settings.WidgetEnabled && settings.WidgetSize == WidgetSize.Extended);
+        Add("", "Widget ausblenden", () => SetWidget(false, settings.WidgetSize), !settings.WidgetEnabled);
+        Separator();
+        Add("\uE713", "Einstellungen …", OpenSettings);
+        Add("\uE9E9", "Lautstärkemixer von Windows", () => OpenUri("ms-settings:apps-volume"));
+        Separator();
+        Add("\uE711", "Beenden", Quit);
+        return list;
+    }
+
+    /// <summary>Fluent-styled WPF menu for the tray icon and the mixer.</summary>
+    ContextMenu BuildMenu()
+    {
+        var menu = new ContextMenu();
+        foreach (var e in MenuEntries())
+        {
+            if (e.Action is not { } action) { menu.Items.Add(new Separator()); continue; }
+            var item = new MenuItem
+            {
+                Header = e.Header,
+                Icon = new TextBlock { Text = e.Checked ? CheckGlyph : e.Glyph, FontFamily = (System.Windows.Media.FontFamily)FindResource("IconFont"), FontSize = 14 },
+            };
+            item.Click += (_, _) => action();
+            menu.Items.Add(item);
+        }
         return menu;
+    }
+
+    /// <summary>Plain Windows menu for the taskbar widget (see <see cref="NativeMenu"/>).</summary>
+    void ShowNativeMenu()
+    {
+        var menu = new NativeMenu();
+        foreach (var e in MenuEntries())
+            if (e.Action is { } action) menu.Add(e.Header, action, e.Checked);
+            else menu.Separator();
+        menu.ShowAtCursor();
     }
 
     void SetWidget(bool enabled, WidgetSize size)
