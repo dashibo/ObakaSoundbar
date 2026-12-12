@@ -10,7 +10,8 @@ namespace ObakaSoundbar.App.Widget;
 
 /// <summary>
 /// What the taskbar widget shows: the app in focus (playing media first, else the loudest audible
-/// app, else paused media), a small level meter for it, and the master volume.
+/// app, else paused media) with a small level meter. Volume is not shown in the widget; the mouse
+/// wheel still changes it and reports the new value via <see cref="Feedback"/>.
 /// </summary>
 public sealed partial class WidgetViewModel : ObservableObject
 {
@@ -23,24 +24,12 @@ public sealed partial class WidgetViewModel : ObservableObject
     MixerSnapshot? latest;
     int pending;
     string? mediaSessionId;
-    string? focusKey;
+    string? focusKey, focusName;
     float focusVolume, masterVolume;
 
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ShowNowPlaying), nameof(ShowControls), nameof(VolumeLine))]
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ShowArtist), nameof(ShowControls), nameof(TextWidth))]
     private WidgetSize size = WidgetSize.Standard;
 
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(VolumeLine))]
-    private bool micMuted;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(VolumeLine))]
-    private bool hasMic;
-
-    /// <summary>Second line of the volume segment: microphone state in "Erweitert", else the device.</summary>
-    public string VolumeLine => Size == WidgetSize.Extended && HasMic ? (MicMuted ? "Mikro aus" : "Mikro an") : DeviceName;
-
-    [ObservableProperty] private string volumeText = "";
-    [ObservableProperty] private string volumeGlyph = "";
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(VolumeLine))]
-    private string deviceName = "";
     [ObservableProperty] private string title = "Nichts läuft";
     [ObservableProperty] private string artist = "Stille";
     [ObservableProperty] private bool hasMedia;
@@ -54,8 +43,13 @@ public sealed partial class WidgetViewModel : ObservableObject
     [ObservableProperty] private double bar4 = BarMin;
     [ObservableProperty] private string tooltip = "Obaka Soundbar";
 
-    public bool ShowNowPlaying => Size != WidgetSize.Compact;
+    /// <summary>Kompakt: title only · Standard: title and artist · Erweitert: plus playback buttons.</summary>
+    public bool ShowArtist => Size != WidgetSize.Compact;
     public bool ShowControls => Size == WidgetSize.Extended;
+    public double TextWidth => Size == WidgetSize.Compact ? 120 : 140;
+
+    /// <summary>Short feedback for wheel and middle click (glyph, text), shown by the app as an overlay.</summary>
+    public event Action<string, string>? Feedback;
 
     public WidgetViewModel(MixerService mixer, Dispatcher ui)
     {
@@ -67,31 +61,11 @@ public sealed partial class WidgetViewModel : ObservableObject
         };
     }
 
-    public void ToggleMic() => mixer.Audio.SetMicMute(!MicMuted);
-
     void Apply()
     {
         Interlocked.Exchange(ref pending, 0);
         if (latest is not { } s) return;
-
-        // Master volume
-        if (s.Master is { } m)
-        {
-            masterVolume = m.Volume;
-            int v = (int)Math.Round(m.Volume * 100);
-            VolumeText = m.Muted ? "Stumm" : $"{v} %";
-            VolumeGlyph = m.Muted ? "" : v == 0 ? "" : v < 34 ? "" : v < 67 ? "" : "";
-            DeviceName = MixerViewModel.ShortDeviceName(m.DeviceName);
-        }
-        else
-        {
-            VolumeText = "–";
-            VolumeGlyph = "";
-            DeviceName = "Kein Ausgabegerät";
-        }
-
-        HasMic = s.Mic != null;
-        MicMuted = s.Mic?.Muted ?? false;
+        masterVolume = s.Master?.Volume ?? 0;
 
         // App in focus
         var apps = s.Apps.Where(a => !a.Audio.IsSystemSounds).ToList();
@@ -99,6 +73,7 @@ public sealed partial class WidgetViewModel : ObservableObject
                     ?? apps.Where(a => a.Audio.IsAudible && !a.Audio.Muted).MaxBy(a => a.Audio.Peak)
                     ?? apps.FirstOrDefault(a => a.Media != null);
         focusKey = focus?.Audio.Key;
+        focusName = focus?.Audio.Name;
         focusVolume = focus?.Audio.Volume ?? 0;
         var media = focus?.Media;
         mediaSessionId = media?.SessionId;
@@ -123,9 +98,10 @@ public sealed partial class WidgetViewModel : ObservableObject
 
         UpdateBars(focus != null && focus.Audio.IsAudible && !focus.Audio.Muted && !(s.Master?.Muted ?? false) ? focus.Audio.Peak : 0);
 
+        var volume = s.Master is { } m ? (m.Muted ? "stumm" : $"{Math.Round(m.Volume * 100)} %") : "–";
         Tooltip = $"{(focus == null ? "Nichts läuft" : $"{Title} – {Artist}")}\n" +
-                  $"Lautstärke {VolumeText} · {DeviceName}" +
-                  (s.Mic != null ? $"\nMikrofon {(s.Mic.Muted ? "stumm" : "an")}" : "") + "\n\n" +
+                  $"Lautstärke {volume}" +
+                  (s.Master != null ? $" · {MixerViewModel.ShortDeviceName(s.Master.DeviceName)}" : "") + "\n\n" +
                   "Klick: Mixer · Mausrad: Lautstärke\n" +
                   (focus != null ? $"Strg + Mausrad: nur {focus.Audio.Name}\n" : "") +
                   "Mittelklick: stumm · Rechtsklick: Menü";
@@ -156,15 +132,22 @@ public sealed partial class WidgetViewModel : ObservableObject
             if (focusKey == null) return;
             focusVolume = Math.Clamp(focusVolume + step, 0f, 1f);
             mixer.Audio.SetVolume(focusKey, focusVolume);
+            Feedback?.Invoke("", $"{focusName} {Math.Round(focusVolume * 100)} %");
         }
         else
         {
             masterVolume = Math.Clamp(masterVolume + step, 0f, 1f);
             mixer.Audio.SetMasterVolume(masterVolume);
+            Feedback?.Invoke("", $"Lautstärke {Math.Round(masterVolume * 100)} %");
         }
     }
 
-    public void ToggleMute() => mixer.Audio.SetMasterMute(!(latest?.Master?.Muted ?? false));
+    public void ToggleMute()
+    {
+        bool muted = latest?.Master?.Muted ?? false;
+        mixer.Audio.SetMasterMute(!muted);
+        Feedback?.Invoke(muted ? "" : "", muted ? "Ton an" : "Alles stumm");
+    }
 
     [RelayCommand] Task PlayPause() => mediaSessionId == null ? Task.CompletedTask : mixer.Media.PlayPauseAsync(mediaSessionId);
     [RelayCommand] Task Next() => mediaSessionId == null ? Task.CompletedTask : mixer.Media.NextAsync(mediaSessionId);

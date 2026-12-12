@@ -37,9 +37,10 @@ dotnet test
 - `Shell/TaskbarHost.cs` (aus dem Prototyp) setzt `Widget/WidgetWindow` als Kindfenster in die
   Taskleiste, links neben den Infobereich und andere Widgets (z. B. SteelSeries GG), und dockt nach
   einem Explorer-Neustart neu an.
-- Größen: **Kompakt** = Gesamtlautstärke und Ausgabegerät; **Standard** = zusätzlich Mini-Equalizer
-  und Titel der App im Fokus (spielende Medien, sonst lauteste App); **Erweitert** = zusätzlich
-  Zurück/Play/Weiter und den Mikrofon-Status.
+- Das Widget zeigt einen Mini-Equalizer und den Titel der App im Fokus (spielende Medien, sonst die
+  lauteste App), aber keine Lautstärke. Größen: **Kompakt** = Titel; **Standard** = Titel und
+  Interpret; **Erweitert** = zusätzlich Zurück/Play/Weiter. Mausrad und Mittelklick zeigen das
+  Ergebnis kurz als Einblendung über der Taskleiste.
 - Klick: Mixer öffnet sich bündig über dem Widget · Mausrad: Gesamtlautstärke ±2 % ·
   Strg + Mausrad: nur die App im Fokus · Mittelklick: stumm · Rechtsklick: Menü.
 - Größe und Sichtbarkeit wählt man im Menü; gespeichert in `%APPDATA%\ObakaSoundbar\settings.json`.

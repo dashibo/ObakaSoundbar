@@ -31,38 +31,30 @@
             ToolTip="{Binding Tooltip}" ToolTipService.InitialShowDelay="700">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
 
-            <!-- Now playing (Standard, Erweitert) -->
-            <StackPanel Orientation="Horizontal" Visibility="{Binding ShowNowPlaying, Converter={StaticResource Vis}}">
-                <StackPanel x:Name="Eq" Orientation="Horizontal" Height="16" Width="18" Margin="0,0,8,0" VerticalAlignment="Center">
-                    <Rectangle Style="{StaticResource Bar}" Height="{Binding Bar1}"/>
-                    <Rectangle Style="{StaticResource Bar}" Height="{Binding Bar2}"/>
-                    <Rectangle Style="{StaticResource Bar}" Height="{Binding Bar3}"/>
-                    <Rectangle Style="{StaticResource Bar}" Height="{Binding Bar4}" Margin="0"/>
-                </StackPanel>
-                <StackPanel Width="140" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding Artist}" Opacity="0.75" TextTrimming="CharacterEllipsis"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="4,0,0,0" VerticalAlignment="Center"
-                            Visibility="{Binding ShowControls, Converter={StaticResource Vis}}">
-                    <Button Style="{StaticResource TaskbarButton}" Content="&#xE892;" Command="{Binding PreviousCommand}"
-                            IsEnabled="{Binding CanPrevious}" ToolTip="Zurück"/>
-                    <Button x:Name="PlayBtn" Style="{StaticResource TaskbarButton}" Content="&#xE768;" Command="{Binding PlayPauseCommand}"
-                            IsEnabled="{Binding HasMedia}" ToolTip="Abspielen/Pause"/>
-                    <Button Style="{StaticResource TaskbarButton}" Content="&#xE893;" Command="{Binding NextCommand}"
-                            IsEnabled="{Binding CanNext}" ToolTip="Weiter"/>
-                </StackPanel>
-                <Border Width="1" Height="24" Margin="10,0" Background="{DynamicResource Divider}"/>
+            <!-- Mini equalizer driven by the level of the app in focus -->
+            <StackPanel Orientation="Horizontal" Height="16" Width="18" Margin="0,0,8,0" VerticalAlignment="Center">
+                <Rectangle Style="{StaticResource Bar}" Height="{Binding Bar1}"/>
+                <Rectangle Style="{StaticResource Bar}" Height="{Binding Bar2}"/>
+                <Rectangle Style="{StaticResource Bar}" Height="{Binding Bar3}"/>
+                <Rectangle Style="{StaticResource Bar}" Height="{Binding Bar4}" Margin="0"/>
             </StackPanel>
 
-            <!-- Master volume; in "Erweitert" the second line is the microphone -->
-            <StackPanel Orientation="Horizontal">
-                <TextBlock Text="{Binding VolumeGlyph}" FontFamily="{StaticResource IconFont}" FontSize="16"
-                           VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <StackPanel VerticalAlignment="Center" MinWidth="44">
-                    <TextBlock Text="{Binding VolumeText}" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
-                    <TextBlock Text="{Binding VolumeLine}" Opacity="0.85" TextTrimming="CharacterEllipsis" MaxWidth="150"/>
-                </StackPanel>
+            <!-- Title (all sizes), artist (Standard, Erweitert) -->
+            <StackPanel Width="{Binding TextWidth}" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Artist}" Opacity="0.75" TextTrimming="CharacterEllipsis"
+                           Visibility="{Binding ShowArtist, Converter={StaticResource Vis}}"/>
+            </StackPanel>
+
+            <!-- Playback buttons (Erweitert) -->
+            <StackPanel Orientation="Horizontal" Margin="4,0,0,0" VerticalAlignment="Center"
+                        Visibility="{Binding ShowControls, Converter={StaticResource Vis}}">
+                <Button Style="{StaticResource TaskbarButton}" Content="&#xE892;" Command="{Binding PreviousCommand}"
+                        IsEnabled="{Binding CanPrevious}" ToolTip="Zurück"/>
+                <Button x:Name="PlayBtn" Style="{StaticResource TaskbarButton}" Content="&#xE768;" Command="{Binding PlayPauseCommand}"
+                        IsEnabled="{Binding HasMedia}" ToolTip="Abspielen/Pause"/>
+                <Button Style="{StaticResource TaskbarButton}" Content="&#xE893;" Command="{Binding NextCommand}"
+                        IsEnabled="{Binding CanNext}" ToolTip="Weiter"/>
             </StackPanel>
         </StackPanel>
     </Border>

@@ -99,6 +99,7 @@ public partial class App : Application, ISettingsHost
         mixerVm.SummaryChanged += () => tray.Tooltip = $"Obaka Soundbar · {mixerVm.PlayingText}";
 
         osd = new OsdWindow();
+        widgetVm.Feedback += (glyph, text) => osd.ShowMessage(glyph, text);   // the widget shows no volume itself
         hotkeys = new HotkeyManager();
         var taken = ApplyHotkeys();
         if (taken.Count > 0) AppLog.Write($"Tastenkürzel belegt: {string.Join(", ", taken)}");
@@ -148,7 +149,7 @@ public partial class App : Application, ISettingsHost
         if (mixer == null) return;
         mixer.Audio.SampleInterval =
             flyout?.IsVisible == true ? LiveRate
-            : host?.IsRunning == true && widgetVm?.ShowNowPlaying == true && widgetVm.AnyAudible ? WidgetRate
+            : host?.IsRunning == true && widgetVm?.AnyAudible == true ? WidgetRate
             : IdleRate;
     }
 

@@ -88,7 +88,7 @@
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="Größe"/>
-                        <TextBlock Text="Kompakt: Lautstärke · Standard: Titel und Lautstärke · Erweitert: dazu Wiedergabe-Knöpfe und Mikrofon." Style="{StaticResource Desc}"/>
+                        <TextBlock Text="Kompakt: Titel · Standard: Titel und Interpret · Erweitert: dazu Wiedergabe-Knöpfe." Style="{StaticResource Desc}"/>
                     </StackPanel>
                 </DockPanel>
             </Border>

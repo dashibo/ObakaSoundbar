@@ -44,7 +44,7 @@ public partial class WidgetWindow : Window, IDockable
     void OnVmChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(WidgetViewModel.MediaPlaying)) UpdatePlayGlyph();
-        if (e.PropertyName is nameof(WidgetViewModel.Size) or nameof(WidgetViewModel.VolumeText) or nameof(WidgetViewModel.VolumeLine))
+        if (e.PropertyName == nameof(WidgetViewModel.Size))
             Dispatcher.BeginInvoke(requestReposition);   // width may have changed
     }
 
