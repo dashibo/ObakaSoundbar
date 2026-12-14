@@ -64,6 +64,12 @@ public partial class App : Application, ISettingsHost
             AppLog.Write($"Fehler: {ex.Exception}");
         };
         AppLog.Write($"Start {Version} · Windows {Environment.OSVersion.Version}");
+        if (Updater.IsSingleFile)
+            _ = Task.Run(() =>
+            {
+                try { Autostart.MigrateRunKey(); }
+                catch (Exception ex) { AppLog.Write($"Autostart nicht umgestellt: {ex.Message}"); }
+            });
 
         settings = Shell.Settings.Load();
         // "--widget compact|standard|extended": try a size for this run without saving it.
